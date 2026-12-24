@@ -156,48 +156,6 @@ pose graph를 시작한다.
 | 한 장의 LiDAR에서 먼 방향이면 안전하다 | 여러 스캔의 sector 최소값과 실제 guard를 통과해야 한다 |
 | 손으로 옮겨도 SLAM이 알아서 처리한다 | 들어 옮긴 이동은 지도를 폐기한다. 바퀴로 굴린 이동도 odom·TF 연속성을 검증하고 명령 체크포인트를 다시 승인해야 한다 |
 
-## 면접 모범 답변
-
-### 30초 설명
-
-> TB1에서 SLAM Toolbox로 2D 지도를 만들고, 저장 지도에서는 Map Server와 AMCL로
-> 위치를 추정한 뒤 Nav2 `NavigateToPose`를 사용했습니다. Nav2 controller와 recovery
-> behavior의 모든 속도 출력은 arbiter, Python watchdog policy와 C++ guard를 통과합니다.
-> policy는 e-stop과 0.5초 timeout, guard는 0.25초 timeout과 속도 상한을 독립 집행하고
-> `/cmd_vel`은 guard 하나만 발행합니다. 격리 Humble 191개와 TB1 source-scoped 144개 테스트,
-> 실차 지도·AMCL·저속 목표,
-> 취소·WARN·e-stop·lease·프로세스 장애까지 검증했습니다.
-
-### 1분 설명
-
-> 자율주행을 한 번에 웹에 연결하지 않고 네 단계로 나눴습니다. 먼저 `/scan`, `/odom`,
-> `odom -> base_footprint -> base_scan` TF를 확인하고 SLAM Toolbox로 지도를 만듭니다.
-> 지도 PGM·YAML과 재매핑용 pose graph를 함께 저장한 뒤 SLAM을 끄고 Map Server와
-> AMCL로 `map -> odom`을 담당하게 합니다. Nav2는 global planner로 경로를 만들고 DWB
-> controller와 velocity smoother로 속도를 계산합니다. 기본 launch를 그대로 쓰면
-> watchdog를 우회할 수 있어 non-composed launch를 소유하고 최종 출력을 안전 입력으로
-> remap했습니다. 터미널 Goal의 성공·취소·실패·e-stop을 먼저 검증한 뒤 FastAPI Action
-> Client와 WebSocket feedback까지 연결했습니다. 실차에서는 지도 58×96, 0.05 m/cell과
-> pose graph를 저장하고 AMCL 수치 정합, 웹 Goal 성공·취소와 fail-closed 장애 전이를
-> 확인했습니다.
-
-### “왜 기본 TurtleBot3 launch를 그대로 쓰지 않았나요?”
-
-> 기존 시스템에서는 watchdog만 최종 `/cmd_vel` Publisher여야 합니다. Humble Nav2
-> 기본 navigation launch는 velocity smoother 출력을 `/cmd_vel`로 remap하므로 그대로
-> 실행하면 안전 경계를 우회하거나 Publisher가 둘이 될 수 있습니다. 그래서 upstream
-> 파라미터를 기준으로 프로젝트 전용 설정 패키지를 만들고 controller, smoother,
-> behavior의 토픽 경계를 명시했습니다. 합성 실행보다 프로세스별 로그와 장애 격리가 쉬운
-> non-composed 방식을 첫 실차 기준선으로 선택했습니다.
-
-### “네트워크가 끊기면 로봇은 어떻게 되나요?”
-
-> Nav2와 watchdog 계층은 TB1에서 로컬 실행하므로 단기 네트워크 단절이 로컬 안전 경계를
-> 제거하지 않습니다. Gateway lease가 2초 끊기면 agent가 Goal을 `LEASE_EXPIRED`로 닫고,
-> 로컬 authorization과 guard timeout도 독립적으로 속도를 0으로 만듭니다. 실차에서는
-> Zenoh 단절 뒤 2.112초에 0, 2.263초에 `LEASE_EXPIRED`를 측정했고 재연결 뒤 자동
-> 재개되지 않았습니다.
-
 ## 복습 문제와 정답
 
 ### 1. SLAM과 AMCL을 동시에 실행하면 안 되는 핵심 이유는?
@@ -324,21 +282,6 @@ AMCL은 초기 위치를 받은 뒤 새 `/amcl_pose`로 위치추정 성공을 �
 목표가 거부된다. 실행 중 위치 유효성과 정지는 Nav2 transform·costmap과 별도의 robot,
 safety, lease freshness가 fail-closed로 담당한다.
 
-## 웹 Nav2 면접 모범 답변
-
-> FastAPI 요청을 ROS 2 `NavigateToPose` Action Client에 연결했습니다. HTTP는 Goal의
-> 수락 여부까지만 기다리고 `202 Accepted`를 반환하며, `PENDING`, `RUNNING`,
-> `CANCELING`과 최종 상태를 thread-safe registry에 저장해 WebSocket으로 feedback을
-> 전달합니다. 로봇별 활성 Goal은 하나로 제한하고 오프라인 로봇, 비유한 좌표와 map 이외
-> frame을 서버에서 거부합니다. timeout이나 늦은 Goal 수락 시에는 Action 취소만 믿지 않고
-> 로컬 watchdog e-stop도 함께 적용합니다. 구현 리뷰에서 종료된 Goal이 늦은 수락으로 다시
-> 실행되는 경합과 이전 result가 새 handle을 지우는 경합을 발견해 Goal ID 기반 상태 전이와
-> 소유권 검사로 막았습니다. 가짜 Nav2 Action Server와 guard 통합 테스트를 포함해 전체
-> 격리 Humble 191개와 TB1 source-scoped 144개 테스트를 통과했습니다. 실패 재시도는 이전
-> target을 새 Goal ID로 복제하고 계보를
-> 기록하며, 로봇 watchdog의 최신 e-stop heartbeat가 해제 상태일 때만 허용합니다.
-> 실차에서는 WARN 미확인 409, 확인 뒤 202, 중복 409, 성공·취소와 무재개까지 확인했습니다.
-
 ## 보지 않고 다시 말할 체크리스트
 
 - [ ] `map -> odom -> base -> scan` TF 책임을 설명할 수 있다.
@@ -382,7 +325,7 @@ safety, lease freshness가 fail-closed로 담당한다.
 ## 필수 Incident 복습
 
 실차 매핑 중 e-stop이 upstream 잔류 명령을 가리는 문제와 잘못된 회전량 누적 방식을
-발견했다. 원인·증거·폐기 판단·fail-closed 모션 가드·면접 모범 답변은
+발견했다. 원인·증거·폐기 판단·fail-closed 모션 가드는
 [TB1 잔류 텔레옵 명령 Incident와 모션 가드](../learning-log/2026-07-16-tb1-residual-teleop-command-incident.md)에
 정리했다.
 

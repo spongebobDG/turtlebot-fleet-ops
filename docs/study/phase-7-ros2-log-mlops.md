@@ -100,25 +100,6 @@ UI yaw 수학, AMCL pose와 센서 외부각 중 하나만 고치면 서로 다�
 | 로그 원본을 Git에 넣으면 추적성이 좋아진다 | 민감 정보와 용량 위험이 있어 hash와 manifest만 추적한다 |
 | 초기 위치는 free cell이면 충분하다 | free cell과 함께 LiDAR endpoint가 지도 벽에 정합되는지 검사해야 한다 |
 
-## 면접 모범 답변
-
-### 30초 답변
-
-> ROS 2 `/rosout`을 Zenoh로 수집해 60초 단위 오류·경고·timeout·disconnect 특징을 만들고,
-> 정상 기준의 median/MAD 이상탐지 모델을 운영했습니다. dataset hash부터 candidate 품질 gate,
-> Production 승격, 실시간 점수와 설명 특징까지 추적했습니다. 모델은 진단용이고 로봇 정지는
-> 독립적인 watchdog이 담당하도록 안전 경계를 분리했습니다.
-
-### 1분 답변
-
-> 단일 TB1은 장애 라벨이 적어서 처음부터 복잡한 지도학습을 쓰지 않았습니다. `/rosout`을
-> 공통 스키마로 정규화하고 60초 창마다 로그량, ERROR·WARNING, timeout, disconnect,
-> navigation failure 비율을 계산했습니다. 중앙값과 MAD 모델은 작은 데이터에서도 설명이 쉽고
-> outlier에 강합니다. 각 dataset에는 hash, 각 모델에는 dataset hash와 품질 gate, 승격 시각을
-> 남깁니다. 추론은 score와 threshold뿐 아니라 기여 특징 상위 세 개를 Dashboard에 보여줍니다.
-> 다만 ML 결과를 motion authority에 연결하지 않고 lease, e-stop, authorization은 규칙 기반
-> watchdog이 독립적으로 검사합니다.
-
 ## 실무형 질문
 
 ### 1. 정상 기준에 장애 로그가 섞이면 어떻게 되는가?

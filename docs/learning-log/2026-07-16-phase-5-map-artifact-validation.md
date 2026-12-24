@@ -150,14 +150,6 @@ known `1168`, occupied `163`, free `1005`, unknown `27224`로 검사기와 정�
 5. 자동 구조 검사 뒤에도 RViz와 실물 공간 비교가 반드시 필요하다.
 6. 저장 성공 뒤에는 round-trip 의미 보존을 검증해야 한다.
 
-## 면접에서 이렇게 설명한다
-
-> 지도 저장 성공을 프로세스 종료 코드 하나로 판단하지 않았습니다. YAML 메타데이터와
-> 상대 이미지 경로, PGM raster 크기, 점유 임계값, known cell 최소량과 pose graph 쌍을
-> 검사하는 CLI를 만들고 경계 조건을 단위 테스트했습니다. 다만 구조적으로 올바른 지도도
-> 벽이 겹치거나 loop closure가 틀릴 수 있으므로 자동 검사는 fail-fast gate로 사용하고,
-> RViz 시각 검토와 AMCL 실차 수렴을 별도 acceptance gate로 유지했습니다.
-
 ## 복습 문제와 정답
 
 ### 1. PGM을 읽을 수 있는데도 YAML 검사가 필요한 이유는?
@@ -193,7 +185,7 @@ free threshold보다 작으면 free로 읽는다. 따라서 원래 unknown 영�
 - [x] pose graph 쌍 검사 구현
 - [x] trinary unknown round-trip 손실 탐지 테스트 작성
 - [x] WSL ROS 2 Humble에서 130개 전체 테스트 통과
-- [x] 운영 절차와 공부·면접 문서 갱신
+- [x] 운영 절차와 공부 문서 갱신
 - [x] TB1 활성 지도의 임시 저장과 `validate_map` 실차 실행
 - [x] 별도 Map Server 재로드에서 cell 의미 보존 확인
 - [ ] 매핑 완료 후 최종 TB1 지도 저장

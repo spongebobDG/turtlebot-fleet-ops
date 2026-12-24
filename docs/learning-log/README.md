@@ -34,30 +34,6 @@
 - Phase 7: [ROS 2 로그 MLOps와 정밀 지도 뷰포트](2026-07-19-phase-7-ros2-log-mlops-and-map-viewport.md)
 - Phase 8: [웹 수동 조종·순찰·매핑·원인 분석](2026-07-20-phase-8-web-patrol-mapping-diagnostics.md)
 
-## 공부와 면접용 문서
-
-- [공부 문서 운영 방식](../study/README.md)
-- [Phase 1 필수 개념과 모범 답변](../study/phase-1-tb1-bringup.md)
-- [Phase 2 안전 제어 필수 개념과 모범 답변](../study/phase-2-safe-teleoperation.md)
-- [Phase 3 Robot Agent 필수 개념과 모범 답변](../study/phase-3-robot-agent.md)
-- [Phase 4 웹 Fleet Gateway 필수 개념과 모범 답변](../study/phase-4-web-fleet-gateway.md)
-- [Phase 5 로컬 Nav2와 lease 안전 필수 개념](../study/phase-5-tb1-navigation.md)
-- [Phase 5 SLAM·지도 산출물·Nav2 실차 개념](../study/phase-5-slam-nav2.md)
-- [관제 PC WSL2·ROS 2 지속 실행과 검증 계층](../study/control-pc-wsl-ros2-readiness.md)
-- [LDS-02 `/scan` 데이터 복구 사례](../case-studies/lds02-scan-data-recovery.md)
-- [비상정지 중립 재무장 설계 사례](../case-studies/safety-watchdog-neutral-rearm.md)
-- [Robot Agent stale 감지·복구 사례](../case-studies/robot-agent-stale-recovery.md)
-- [Zenoh 서비스 시간 초과와 RMW 혼용 사례](../case-studies/zenoh-service-timeout-rmw-mismatch.md)
-- [SLAM Toolbox 가변 스캔 정규화 사례](../case-studies/slam-toolbox-variable-scan-normalization.md)
-- [Phase 3 Robot Agent 설계](../design/phase-3-robot-agent.md)
-- [Phase 4 Fleet Gateway 설계](../design/phase-4-tb1-web-dashboard.md)
-- [Phase 5 TB1 Nav2와 웹 목적지 설계](../design/phase-5-tb1-navigation.md)
-- [Phase 6 TB1 작업·고장·감사 설계](../design/phase-6-tb1-operations.md)
-- [Phase 7 ROS 2 로그 MLOps와 지도 뷰포트 설계](../design/phase-7-ros2-log-mlops.md)
-- [Phase 7 ROS 2 로그 분석 MLOps 공부](../study/phase-7-ros2-log-mlops.md)
-- [Phase 8 웹 수동 조종·순찰·매핑·원인 분석 설계](../design/phase-8-web-patrol-mapping-diagnostics.md)
-- [Phase 8 Deadman 제어·순찰·프로필·MLOps 공부](../study/phase-8-web-control-patrol-diagnostics.md)
-
 ## 기록 원칙
 
 - 실제 실행한 명령과 실제 결과만 기록한다.

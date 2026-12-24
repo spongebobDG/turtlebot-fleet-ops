@@ -49,29 +49,6 @@ age도 함께 남아 어떤 데이터가 언제 끊겼는지 설명할 수 있�
 bringup을 다시 시작하자 Agent를 재시작하지 않아도 callback이 재개되고 fault가 사라졌다.
 최종 상태는 `level=0`, fault 없음으로 돌아왔다.
 
-## STAR 면접 답변
-
-### Situation
-
-Publisher 존재만 확인하면 데이터가 멈춘 장애를 정상으로 오판할 수 있었다.
-
-### Task
-
-센서·주행 source가 실제로 갱신되는지를 판정하고 중단과 복구를 재현 가능하게 검증해야
-했다.
-
-### Action
-
-received, fresh, valid를 분리하고 monotonic age 기반 timeout을 구현했다. 첫 SIGINT 시험에서
-자식 process가 살아 있음을 확인해 장애가 재현되지 않았다고 판단했고, source process를
-정확히 종료해 다시 시험했다. 이후 bringup을 재시작해 자동 복구까지 확인했다.
-
-### Result
-
-odom 1초, scan 2초, battery 5초 순서로 stale fault가 발생했고 전체 ERROR로 전환됐다.
-source 재시작 후 Agent 재시작 없이 OK로 복구됐다. 정상·장애·복구 전 구간에 실제 메시지와
-transition log를 남겼다.
-
 ## 1분 모범 답변
 
 “ROS graph에서 Publisher가 보이는 것만으로 데이터가 정상이라고 판단하지 않았습니다.

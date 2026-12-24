@@ -11,7 +11,7 @@
 - 실패한 Goal을 안전 상태 확인 뒤 같은 목표로 명시적으로 재시도한다.
 - e-stop과 Action 취소의 책임을 분리하면서 함께 동작하게 한다.
 - 늦은 비동기 callback이 안전 상태를 되돌리지 못하게 한다.
-- 작업 내용과 면접에서 설명할 설계 근거를 기록한다.
+- 작업 내용과 설계 근거를 기록한다.
 
 ## 왜 이 작업을 했는가
 
@@ -261,20 +261,6 @@ deprecated 경고이며 실패가 아니다.
 
 > Git index가 LF라는 사실만으로 현재 실행 파일도 LF라고 가정하지 않는다. Linux 서비스를
 > 재시작하기 직전에 working-tree EOL과 실제 service health를 확인한다.
-
-## 면접 질문과 모범 답변
-
-### “웹에서 Nav2 자율주행을 어떻게 연결했습니까?”
-
-> FastAPI 요청을 ROS 2 `NavigateToPose` Action Client에 연결했습니다. HTTP는 Goal 수락
-> 여부까지만 확인해 `202 Accepted`를 반환하고, 진행 feedback과 최종 result는 thread-safe
-> registry와 WebSocket으로 전달합니다. 로봇별 활성 Goal은 하나만 허용하고 입력 숫자,
-> map frame과 online 상태를 서버에서 검증합니다. timeout이나 늦은 수락에서는 Action
-> 취소와 로봇 로컬 e-stop을 함께 사용합니다. 코드 리뷰에서 종료 Goal의 재활성화와 이전
-> callback이 새 handle을 삭제하는 경합을 찾아 Goal ID 기반 상태 전이와 소유권 검사로
-> 막았습니다. 실패 재시도는 이전 target을 새 Goal ID로 복제하고 계보를 기록하며,
-> watchdog의 최신 e-stop heartbeat가 해제 상태일 때만 허용합니다. 가짜 Action Server
-> 통합 테스트를 포함한 전체 175개 테스트를 통과했습니다.
 
 ## 복습 문제와 정답
 
