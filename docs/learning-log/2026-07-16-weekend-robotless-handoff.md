@@ -43,13 +43,6 @@ bootstrap 결과는 새 PC에서 기록한다.
 4. **기기를 바꾸기 전 commit·push·clean working tree를 확인한다.**
 5. **재현 가능한 환경은 설치 기억이 아니라 실행 가능한 script와 CI로 만든다.**
 
-## 면접에서는 이렇게 설명한다
-
-> 하드웨어가 없는 기간에도 개발이 멈추지 않도록 ROS 2 상태·e-stop·Nav2 Action 계약을
-> 제공하는 mock TB1을 만들었습니다. 새 PC는 Ubuntu 22.04 WSL에서 bootstrap과 전체 검증
-> 스크립트로 동일 환경을 재현하고, 웹과 상태 머신은 mock 통합 테스트로 개발합니다. 다만
-> mock 결과와 실차 acceptance를 문서에서 분리해 하드웨어 안전을 과장하지 않았습니다.
-
 ## 복습 문제와 정답
 
 ### 1. Git 저장소를 Google Drive 폴더 안에 두면 왜 위험한가?

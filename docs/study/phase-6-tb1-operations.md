@@ -107,23 +107,6 @@ stale됐다. 제품의 freshness 계약이 틀린 것이 아니라 CPU schedulin
 | SQLite면 동시성 문제가 없다 | 짧은 transaction, timeout, WAL과 단일 writer 경계를 설계해야 한다 |
 | mock에서 성공했으니 TB1도 성공한다 | API·상태 전이만 검증했으며 센서·모터·LAN은 실차 항목이다 |
 
-## 면접 모범 답변
-
-> TB1 운영 기능에서는 최신 상태와 이력을 분리했습니다. Registry는 heartbeat freshness를 계산하고,
-> SQLite store는 fault의 발생·해제 전이와 task 수명주기를 저장합니다. 작업은 생성과 실행을
-> 분리하고 ROS action command ID를 연결합니다. 실패나 취소 후 retry는 기존 행을 되돌리지 않고
-> parent와 attempt를 가진 새 task로 만들어 이력을 보존합니다. 모든 실행은 기존 map, WARN,
-> e-stop과 lease 검사를 재사용하며, robotless custom-action mock으로 성공·취소·실패·retry를
-> 검증하되 물리 주행 증거와는 구분했습니다.
-
-실차 검증 뒤에는 다음처럼 설명할 수 있다.
-
-> 실제 TB1에서 task 성공·취소·retry를 NavigationStatus와 SQLite terminal 상태까지 연결했습니다.
-> Gateway와 navigation agent를 ACTIVE 작업 중 재시작했을 때 이전 action 소유권을 추정해
-> 복구하지 않고 task를 실패로 닫아 자동 재개를 막았습니다. 재부팅에서는 Wi-Fi 주소와 기본
-> 경로를 확인하는 로봇 로컬 network gate를 추가해 관제 서비스 재시작 없이 heartbeat가
-> 복구되는 것을 확인했습니다.
-
 ## 복습 문제와 정답
 
 ### 1. 같은 fault가 2Hz로 들어올 때 event는 몇 개가 필요한가?

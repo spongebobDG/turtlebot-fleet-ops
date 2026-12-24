@@ -245,19 +245,6 @@ action terminal status와 로컬 실패 원인을 보존하고, error code 필�
 | odom이 계속 변하니 목표도 진행 중이다 | map 목표 오차가 줄어드는지 별도로 확인해야 한다 |
 | 속도 상한 안이면 오래 움직여도 안전하다 | 진척·feedback·절대시간 상한으로 권한을 회수해야 한다 |
 
-## 면접 모범 답변
-
-“Nav2는 TB1에서 실행하지만 `/cmd_vel`을 직접 발행하지 않게 remap했습니다. Nav2 출력은
-motion arbiter를 거치며, Gateway lease가 2초 안에 갱신되고 agent authorization이
-0.5초 안에 갱신될 때만 watchdog policy 입력으로 전달됩니다. Python policy는 0.5초
-timeout과 안전 상태를 적용하고, C++ guard가 다시 0.25초 timeout과 0.05 m/s, 0.3 rad/s
-상한을 적용해 `/cmd_vel`을 단독 발행합니다. e-stop은 policy를 먼저 정지시킨 뒤 action과
-lease를 취소하며, guard·policy·agent가 재시작해도 중립, IDLE과 cancel-all 확인에서
-시작합니다. Nav2 action
-서버가 1초 동안 사라지면 custom goal도 FAILED로 닫아 stale future가 새 목표를 막지
-않게 했습니다. 해제나 복구 뒤에는 새 명령과 새 권한을 받아야 하므로 이전 목표가 자동
-재개되지 않습니다.”
-
 ## 복습 질문
 
 1. origin yaw가 있는 OccupancyGrid에서 world point를 cell로 바꾸는 순서는 무엇인가?
